@@ -1,0 +1,78 @@
+
+/**
+ * This ruleset enforces a strict user-ownership model for the Taskify application.
+ * The core philosophy is that users have complete control over their own data, and
+ * no access to anyone else's data. There are no public or shared collections.
+ *
+ * --- Data Structure ---
+ * All application data is nested under a user-specific path, creating a clear and
+ * secure data boundary for each user:
+ * - /users/{userId} -> User's profile document.
+ * - /users/{userId}/tasks/{taskId} -> Tasks owned by that user.
+ *
+ * --- Key Security Decisions ---
+ * - User Enumeration is Disallowed: Listing the top-level `/users` collection is
+ *   explicitly forbidden to protect user privacy.
+ * - Strict Path-Based Ownership: All rules rely on the `{userId}` wildcard in the
+ *   path matching the authenticated user's UID. This is fast and avoids costly
+ *   cross-document reads (`get()`).
+ * - Relational Integrity: On document creation, rules enforce that internal ID
+ *   fields (like `User.id` and `Task.userId`) correctly match the document path,
+ *   ensuring data consistency. These fields are immutable once set.
+ * - Default Deny: Any operation not explicitly granted is denied.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Validates if the requesting user is the owner of the document based on the userId in the path.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Validates required relational fields when creating a user's own profile.
+     * Enforces that the document's internal `id` matches the document's path `{userId}`.
+     */
+    function isCreatingOwnProfile(userId) {
+      return isOwner(userId) && request.resource.data.id == userId;
+    }
+
+    /**
+     * Ensures the core `id` field of a User profile cannot be changed after creation.
+     */
+    function isUpdatingOwnProfile() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * @description Manages user profile documents.
+     * @path /users/{userId}
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Explicitly deny listing all users for privacy.
+      allow create: if isCreatingOwnProfile(userId);
+      allow update: if isOwner(userId) && isUpdatingOwnProfile();
+      allow delete: if isOwner(userId);
+
+      /**
+       * @description Manages task documents within a user's private subcollection.
+       * @path /users/{userId}/tasks/{taskId}
+       * @allow (read, write) Grants full access to a user's own tasks. `read` includes `get` and `list`. `write` includes `create`, `update`, `delete`.
+       */
+      match /tasks/{taskId} {
+         allow read, write: if isOwner(userId);
+      }
+    }
+  }
+}

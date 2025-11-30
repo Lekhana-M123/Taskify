@@ -1,0 +1,35 @@
+{
+  "node": {
+    "40f48895144eb2c557f30634bccc6f4b83ebf5f5d1": {
+      "workers": {
+        "app/dashboard/page": {
+          "moduleId": "[project]/.next-internal/server/app/dashboard/page/actions.js { ACTIONS_MODULE0 => \"[project]/src/app/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false,
+          "exportedName": "analyzeTasksAction",
+          "filename": "src/app/actions.ts"
+        }
+      },
+      "layer": {
+        "app/dashboard/page": "action-browser"
+      },
+      "exportedName": "analyzeTasksAction",
+      "filename": "src/app/actions.ts"
+    },
+    "40f4c92c05df2d86e2e98641a2aee0e9779b14797e": {
+      "workers": {
+        "app/dashboard/page": {
+          "moduleId": "[project]/.next-internal/server/app/dashboard/page/actions.js { ACTIONS_MODULE0 => \"[project]/src/app/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false,
+          "exportedName": "generateTaskAction",
+          "filename": "src/app/actions.ts"
+        }
+      },
+      "layer": {
+        "app/dashboard/page": "action-browser"
+      },
+      "exportedName": "generateTaskAction",
+      "filename": "src/app/actions.ts"
+    }
+  },
+  "edge": {}
+}
